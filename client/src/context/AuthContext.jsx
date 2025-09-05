@@ -1,109 +1,98 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+// client/src/context/AuthContext.jsx
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import axios from "axios";
+import * as api from "../api/login";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
+  return ctx;
+};
 
-export const AuthProvider = ({ children }) => {
+// Normalize flags and compute a role we can trust
+const toAppUser = (u = {}) => {
+  const is_superuser = !!u.is_superuser; // coerce to boolean if missing
+  const is_staff = !!u.is_staff;
+  const role = is_superuser ? "super-admin" : is_staff ? "admin" : "user";
+  return { ...u, is_superuser, is_staff, role };
+};
+
+// Decide where to go after login
+const routeFor = (u) => {
+  if (u.is_superuser) return "/super-admin/index";
+  if (u.is_staff) return "/admin/index";
+  return "/";
+};
+
+export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // -------- MOCK ACCOUNTS --------
-  const accounts = {
-    superadmin: {
-      username: "superadmin",
-      firstName: "Cardo",
-      lastName: "Dalisay",
-      password: "12345",
-      phoneNumber: "12345678911",
-      sex: "male",
-      email: "cardodalisay@mail.com",
-      address: "Tondo Manila",
-      role: "super-admin",
-    },
-    admin: {
-      username: "admin",
-      firstName: "Justin",
-      lastName: "Bieber",
-      password: "12345",
-      phoneNumber: "12345678911",
-      sex: "male",
-      email: "justinbeiber@mail.com",
-      address: "York New",
-      role: "admin",
-    },
-  };
-
-  // -------- PERSISTENCE (load from localStorage) --------
+  // On mount: set CSRF + check current session
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    (async () => {
+      try {
+        await api.fetchCsrf();
+        const me = await api.me();
+        if (me?.authenticated) setUser(toAppUser(me.user));
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  const login = async (username, password) => {
-    setError("");
-
-    // -------- MOCK LOGIN --------
-    const account = Object.values(accounts).find(
-      (acc) => acc.username === username && acc.password === password
-    );
-
-    if (account) {
-      setUser(account);
-      localStorage.setItem("user", JSON.stringify(account)); // persist user
-
-      // Role-based navigation
-      if (account.role === "super-admin") {
-        navigate("/super-admin");
-      } else if (account.role === "admin") {
-        navigate("/admin");
-      }
-    } else {
-      setError("Invalid username or password");
-    }
-
-    // -------- REAL API LOGIN (replace later) --------
-    // -------- Import axios first ----------
-    // import axios from "axios"; <--- add this above
-    /*
+  // identifier = email OR username (email preferred)
+  const login = async (identifier, password) => {
+    setError(null);
     try {
-      const response = await axios.post("http://localhost:8000/api/login/", {
-        username,
-        password,
-      });
+      await api.fetchCsrf();
+      const res = await api.login(identifier, password);
 
-      const data = response.data;
-
-      setUser(data.user);
-      localStorage.setItem("user", JSON.stringify(data.user)); // persist user
-
-      if (data.user.role === "super-admin") {
-        navigate("/super-admin");
-      } else if (data.user.role === "admin") {
-        navigate("/admin");
+      if (!res.ok) {
+        setError(res.error || "Login failed");
+        return false;
       }
-    } catch (err) {
-      setError("Invalid username or password");
-      console.error("Login error:", err);
+
+      // normalize the user we got back
+      let u = toAppUser(res.user);
+
+      // If backend didn’t include all flags, ask /me for the canonical record
+      if (typeof res.user?.is_superuser === "undefined") {
+        try {
+          const me = await api.me();
+          if (me?.authenticated) u = toAppUser(me.user);
+        } catch {
+          /* non-fatal */
+        }
+      }
+
+      setUser(u);
+      navigate(routeFor(u), { replace: true });
+      return true;
+    } catch (e) {
+      setError(e?.message || "Network error");
+      return false;
     }
-    */
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("user"); // clear persistence
-    navigate("/signin");
+  const logout = async () => {
+    try {
+      await api.fetchCsrf();
+      await api.logout();
+    } finally {
+      setUser(null);
+      navigate("/signin", { replace: true });
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, error, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, error, loading, login, logout, setError }}
+    >
       {children}
     </AuthContext.Provider>
   );
-};
-
-// Custom hook to use Auth context
-export const useAuth = () => useContext(AuthContext);
+}
