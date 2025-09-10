@@ -1,14 +1,3 @@
-// node_modules/@babel/runtime/helpers/esm/extends.js
-function _extends() {
-  return _extends = Object.assign ? Object.assign.bind() : function(n) {
-    for (var e = 1; e < arguments.length; e++) {
-      var t = arguments[e];
-      for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]);
-    }
-    return n;
-  }, _extends.apply(null, arguments);
-}
-
 // node_modules/@mui/x-internals/esm/warning/warning.js
 var warnedOnceCache = /* @__PURE__ */ new Set();
 function warnOnce(message, gravity = "warning") {
@@ -27,7 +16,6 @@ function warnOnce(message, gravity = "warning") {
 }
 
 export {
-  _extends,
   warnOnce
 };
-//# sourceMappingURL=chunk-V3MSDFCY.js.map
+//# sourceMappingURL=chunk-AVBJDU3V.js.map

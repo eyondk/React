@@ -56,7 +56,7 @@ export default function ProductManagement() {
   const [discId, setDiscId] = useState(""); // optional
   const [qty, setQty] = useState(0);
   const [price, setPrice] = useState("");
-  const [status, setStatus] = useState("active");
+  // const [status, setStatus] = useState("active");
 
   // ui state
   const [saving, setSaving] = useState(false);
@@ -71,7 +71,7 @@ export default function ProductManagement() {
     setDiscId("");
     setQty(0);
     setPrice("");
-    setStatus("active");
+    // setStatus("active");
   };
 
   const openAdd = () => {
@@ -99,7 +99,7 @@ export default function ProductManagement() {
     );
     setQty(selectedRow.product_qty || 0);
     setPrice(selectedRow.prod_unit_price || "");
-    setStatus(selectedRow.prod_status || "active");
+    //setStatus(selectedRow.prod_status || "active");
     setImageFile(null);
     setErr(null);
     setIsModalOpen(true);
@@ -331,7 +331,7 @@ export default function ProductManagement() {
               </div>
 
               {/* Status */}
-              <div className="col-span-2">
+              {/* <div className="col-span-2">
                 <label className="mb-2 block font-semibold text-gray-600">
                   Status
                 </label>
@@ -344,7 +344,7 @@ export default function ProductManagement() {
                   <option value="inactive">inactive</option>
                   <option value="draft">draft</option>
                 </select>
-              </div>
+              </div> */}
             </div>
 
             {/* Description full width */}

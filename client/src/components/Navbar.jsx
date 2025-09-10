@@ -47,7 +47,7 @@ export default function Navbar() {
       </div>
       <div className="flex gap-3 items-center">
         <Button title="Sign In" className="bg-white rounded-full text-lg px-7 cursor-pointer font-bold" path="/signin" />
-        <Button title="Sign Up" className="rounded-xl text-lg cursor-pointer px-7 font-bold" path="/signup" />
+        {/* <Button title="Sign Up" className="rounded-xl text-lg cursor-pointer px-7 font-bold" path="/signup" /> */}
       </div>
     </div>
   );
