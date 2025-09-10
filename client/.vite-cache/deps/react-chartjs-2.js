@@ -1,7 +1,4 @@
 import {
-  require_react
-} from "./chunk-K4NLKXWU.js";
-import {
   BarController,
   BubbleController,
   Chart,
@@ -12,6 +9,9 @@ import {
   RadarController,
   ScatterController
 } from "./chunk-J7DDKRMV.js";
+import {
+  require_react
+} from "./chunk-K4NLKXWU.js";
 import {
   __toESM
 } from "./chunk-V4OQ3NZ2.js";

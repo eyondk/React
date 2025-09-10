@@ -40,6 +40,7 @@ export default function DashboardLayout() {
     "/admin/products/price-management": "Price Management",
     "/admin/expenses/business": "Business",
     "/admin/expenses/feed-monitoring": "Feed Monitoring",
+    "/admin/expenses/expense": "Expense",
     "/admin/order-status": "Order Status",
     "/admin/suspicious-activities": "Suspicious Activities",
     "/admin/messages": "Messages",
@@ -47,7 +48,6 @@ export default function DashboardLayout() {
     "/admin/payout-request": "Payout Request",
     "/admin/reports": "Reports",
     "/admin/settings": "Account Settings"
-
   };
 
   const excludedPaths = [
@@ -61,7 +61,6 @@ export default function DashboardLayout() {
   ];
 
   const hideHeader = excludedPaths.includes(location.pathname);
-
   const currentTitle = pageTitles[location.pathname] || "Page";
 
   return (
@@ -99,6 +98,8 @@ export default function DashboardLayout() {
                   {user.firstName} {user.lastName}
                 </h1>
                 <p className="text-sm text-gray-500 capitalize">{user.role}</p>
+                {/* ✅ placeholder active message */}
+                <p className="text-xs text-gray-400 mt-0.5">Active 5 hours ago</p>
               </div>
               <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-200">
                 <MdAccountCircle className="w-10 h-10 text-gray-600" />
@@ -112,8 +113,12 @@ export default function DashboardLayout() {
                 {currentTitle}
               </p>
               <p className="font-semibold text-lg text-gray-500">
-                {location.pathname.includes("super-admin") ? 'Super Admin' : 'Admin'}
+                {location.pathname.includes("super-admin") ? "Super Admin" : "Admin"}
               </p>
+              {/* ✅ placeholder active message on view-users */}
+              {location.pathname.includes("view-users") && (
+                <p className="text-sm text-gray-500 mt-1">Active 5 hours ago</p>
+              )}
             </div>
             <div className="flex flex-col leading-tight items-end">
               {location.pathname.includes("edit-users") ? (
@@ -121,14 +126,11 @@ export default function DashboardLayout() {
                   className="cursor-pointer text-base rounded-lg text-white font-bold shadow-md bg-primaryYellow px-4 py-3"
                   onClick={() => {}}
                 >
-                  {location.pathname.includes("super-admin") ? 'Remove Admin Access' : 'Suspend'}
-                  
+                  {location.pathname.includes("super-admin") ? "Remove Admin Access" : "Suspend"}
                 </button>
               ) : (
                 <>
-                  <p className="text-gray-500 text-lg font-semibold">
-                    Registration Date
-                  </p>
+                  <p className="text-gray-500 text-lg font-semibold">Registration Date</p>
                   <p className="text-gray-500">Aug. 20, 2026</p>
                 </>
               )}

@@ -2,104 +2,107 @@ import { FaUserCircle } from "react-icons/fa";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function ViewAdmin() {
-  const location = useLocation();
+  const { state } = useLocation();
   const navigate = useNavigate();
-  const { user } = location.state || {};
+  const user = state?.user;
 
   if (!user) return <p>No user data provided</p>;
 
+  const labelCls = "block text-sm font-semibold text-gray-400";
+  const inputCls =
+    "w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 shadow-sm focus:outline-none";
+  const notProvided = (v) => (v ? v : "Not provided");
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Card */}
-      <div className="px-10 pt-8 pb-12 flex flex-col gap-6 rounded-lg border border-gray-200 shadow-lg mt-5 max-w-4xl mx-auto">
-        {/* Profile Header */}
-        <div className="flex flex-row gap-3 items-center">
-          <FaUserCircle className="w-20 h-20 text-gray-400" />
+    <div className="w-full">
+      {/* Profile Card - flush left & responsive wider */}
+      <div className="mt-10 ml-0 w-full max-w-8xl rounded-2xl border border-gray-200 bg-white px-12 pt-10 pb-12 shadow-lg">
+        {/* Profile header row */}
+        <div className="flex items-center gap-6">
+          {user.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt="avatar"
+              className="h-28 w-28 rounded-full object-cover"
+            />
+          ) : (
+            <FaUserCircle className="h-28 w-28 text-gray-400" />
+          )}
           <div>
-            <p className="text-xl font-semibold text-primaryYellow">
-              {user.name}
+            <p className="text-2xl font-semibold text-primaryYellow">
+              {user.name || "Admin FullName"}
             </p>
-            <p className="text-sm text-gray-500">{user.email}</p>
+            <p className="text-base text-gray-500">
+              {user.username ? `@${user.username}` : "@username"}
+            </p>
           </div>
         </div>
 
-        {/* Info Section */}
-        <div className="space-y-6">
-          {/* Row 1: Email, Sex, Phone */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="email"
-                className="block text-sm font-semibold text-gray-400"
-              >
+        {/* Fields */}
+        <div className="mt-10 space-y-8">
+          {/* Row 1 */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="email" className={labelCls}>
                 E-mail
               </label>
               <input
-                type="text"
                 id="email"
-                value={user.email}
+                type="text"
+                value={notProvided(user.email)}
                 readOnly
-                className="w-full max-w-xs px-2 py-1 rounded-md border border-gray-300 bg-gray-50 text-gray-700 shadow-sm"
+                className={inputCls}
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="sex"
-                className="block text-sm font-semibold text-gray-400"
-              >
+            <div className="flex flex-col gap-2">
+              <label htmlFor="sex" className={labelCls}>
                 Sex
               </label>
               <input
-                type="text"
                 id="sex"
-                value={user.sex || "Not provided"}
+                type="text"
+                value={notProvided(user.sex)}
                 readOnly
-                className="w-full max-w-xs px-2 py-1 rounded-md border border-gray-300 bg-gray-50 text-gray-700 shadow-sm"
+                className={inputCls}
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="phone"
-                className="block text-sm font-semibold text-gray-400"
-              >
+            <div className="flex flex-col gap-2">
+              <label htmlFor="phone" className={labelCls}>
                 Phone Number
               </label>
               <input
-                type="text"
                 id="phone"
-                value={user.phone || "Not provided"}
+                type="text"
+                value={notProvided(user.phone)}
                 readOnly
-                className="w-full max-w-xs px-2 py-1 rounded-md border border-gray-300 bg-gray-50 text-gray-700 shadow-sm"
+                className={inputCls}
               />
             </div>
           </div>
 
-          {/* Row 2: Address */}
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="address"
-              className="block text-sm font-semibold text-gray-400"
-            >
+          {/* Address full width */}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="address" className={labelCls}>
               Address
             </label>
             <textarea
               id="address"
-              value={user.address || "Not provided"}
+              rows={1}
+              value={notProvided(user.address)}
               readOnly
-              rows={2}
-              className="w-full max-w-2xl px-2 py-1 rounded-md border border-gray-300 bg-gray-50 text-gray-700 shadow-sm"
+              className={`${inputCls} resize-none`}
             />
           </div>
         </div>
       </div>
 
-      {/* Back Button */}
-      <div className="flex items-center justify-center">
+      {/* Back button OUTSIDE the card, centered */}
+      <div className="mt-8 flex justify-center">
         <button
-          className="cursor-pointer text-lg rounded-lg text-white font-bold bg-primaryYellow px-10 py-2"
           onClick={() => navigate("/super-admin/users")}
+          className="rounded-xl bg-primaryYellow px-14 py-3 text-lg font-bold text-white shadow-sm hover:opacity-90"
         >
           Back
         </button>

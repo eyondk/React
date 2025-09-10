@@ -100,6 +100,11 @@ export const sidebarItems = [
         label: "Business",
         path: { admin: "/admin/expenses/business" },
       },
+
+      {
+        label: "Expense",
+        path: { admin: "/admin/expenses/expense" },
+      },
     ],
   },
   {
