@@ -176,13 +176,22 @@ import {
   require_prop_types
 } from "./chunk-DQROLGKX.js";
 import {
+  require_react_dom
+} from "./chunk-W2VP353T.js";
+import {
   require_jsx_runtime
 } from "./chunk-M554INQQ.js";
 import "./chunk-AVBJDU3V.js";
 import {
+<<<<<<< HEAD
   _extends
 } from "./chunk-HQ6ZTAWL.js";
 import "./chunk-W2VP353T.js";
+=======
+  _extends,
+  warnOnce
+} from "./chunk-V3MSDFCY.js";
+>>>>>>> c9854c0b837a970403caec080b721158be03253c
 import {
   require_react
 } from "./chunk-K4NLKXWU.js";

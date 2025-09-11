@@ -158,8 +158,8 @@ export default function Settings() {
             id="address"
             name="address"
             value={user.address}
-            rows={3}
-            className="w-full px-3 py-2 rounded-md shadow-sm border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none h-24"
+            rows={2}
+            className="w-full px-3 py-2 rounded-md shadow-sm border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none h-16"
           />
         </div>
       </div>

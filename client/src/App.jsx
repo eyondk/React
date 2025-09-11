@@ -35,8 +35,9 @@ import { default as AdminUserEdit } from "./components/admin/users/EditAdmin";
 import PriceManagement from "./pages/dashboard/admin/PriceManagement";
 import EggPickUp from "./pages/dashboard/admin/EggPickUp";
 import FeedMonitoring from "./pages/dashboard/admin/FeedMonitoring";
-import Business from "./pages/dashboard/admin/Business";
-import Messages from "./pages/dashboard/admin/Messages";
+import Expense from "./pages/dashboard/admin/Expense";
+import Business from "./pages/dashboard/admin/Business";  
+import Messages from "./pages/dashboard/admin/Messages"; 
 import NotFound from "./pages/404";
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -83,6 +84,7 @@ function App() {
         <Route path="/admin/products/price-management" element={<PriceManagement />} />
         <Route path="/admin/expenses/feed-monitoring" element={<FeedMonitoring />} />
         <Route path="/admin/expenses/business" element={<Business />} />
+        <Route path="/admin/expenses/expense" element={<Expense />} />
         <Route path="/admin/order-status" element={<OrderStatus />} />
         <Route path="/admin/complaints" element={<Complaints />} />
         <Route path="/admin/messages" element={<Messages />} />
