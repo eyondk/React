@@ -49,7 +49,7 @@ export default function ExpenseTable({ onSelectionChange = () => {}, onEdit = ()
       <input
         type="checkbox"
         checked={selectAll}
-        className="w-5 h-5 accent-primaryYellow focus:ring-2 focus:ring-black"
+        className="w-4 h-4 accent-primaryYellow focus:ring-2 focus:ring-black"
         onChange={(e) => toggleSelectAll(e.target.checked)}
       />
     </div>,
@@ -60,7 +60,8 @@ export default function ExpenseTable({ onSelectionChange = () => {}, onEdit = ()
       {expenses.map((item, index) => (
         <tr
           key={item.id}
-          className="bg-yellow-50 hover:bg-yellow-100 text-gray-700 transition"
+          style={{ backgroundColor: "#fffcc4" }} // ✅ custom background color
+          className="hover:bg-yellow-100 text-gray-700 transition"
         >
           <td className="px-4 py-3 text-center">{item.date}</td>
           <td className="px-4 py-3 text-center capitalize">{item.admin}</td>
@@ -84,7 +85,7 @@ export default function ExpenseTable({ onSelectionChange = () => {}, onEdit = ()
           <td className="px-4 py-3 text-center">
             <input
               type="checkbox"
-              className="w-5 h-5 accent-primaryYellow focus:ring-2 focus:ring-black"
+              className="w-4 h-4 accent-primaryYellow focus:ring-2 focus:ring-black"
               checked={selected[index] || false}
               onChange={() => handleCheckboxChange(index)}
             />
