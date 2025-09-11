@@ -62,33 +62,6 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   return (
-<<<<<<< HEAD
-    <div className="relative z-1 w-full flex justify-between px-20">
-      <div className="flex gap-5">
-        <img src={ChickifyLogoSM} className="cursor-pointer" onClick={() => navigate("/")} />
-        <nav className="flex items-center">
-          <ul className="flex gap-10">
-            <li className="font-bold text-lg cursor-pointer hover:underline" onClick={() => jumpToSection("home")}>
-              Home
-            </li>
-            <li className="font-bold text-lg cursor-pointer hover:underline" onClick={() => jumpToSection("service")}>
-              Service
-            </li>
-            <li className="font-bold text-lg cursor-pointer hover:underline" onClick={() => jumpToSection("about-us")}>
-              About Us
-            </li>
-            <li className="font-bold text-lg cursor-pointer hover:underline" onClick={() => jumpToSection("contact")}>
-              Contact
-            </li>
-          </ul>
-        </nav>
-      </div>
-      <div className="flex gap-3 items-center">
-        <Button title="Sign In" className="bg-white rounded-full text-lg px-7 cursor-pointer font-bold" path="/signin" />
-        {/* <Button title="Sign Up" className="rounded-xl text-lg cursor-pointer px-7 font-bold" path="/signup" /> */}
-      </div>
-    </div>
-=======
     null
     // <div className="relative z-10 w-full flex px-20 py-4">
     //   <img
@@ -98,6 +71,5 @@ export default function Navbar() {
     //     onClick={() => navigate("/")}
     //   />
     // </div>
->>>>>>> c9854c0b837a970403caec080b721158be03253c
   );
 }
