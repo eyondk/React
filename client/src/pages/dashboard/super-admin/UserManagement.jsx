@@ -200,7 +200,7 @@
 // }
 
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import DashboardCard from "../../../components/DashboardCard";
 import { LuUsers } from "react-icons/lu";
 import { GiFarmTractor } from "react-icons/gi";
@@ -225,6 +225,9 @@ export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [errorUsers, setErrorUsers] = useState(null);
+
+  // modal state
+  const [showAddModal, setShowAddModal] = useState(false);
 
   // fetch users on mount
   useEffect(() => {
@@ -303,14 +306,11 @@ export default function UserManagement() {
   }, [users, selectedUserOption, dateFilter]);
 
   // === Toolbar actions ===
-  const handleAddUser = () => {
-    alert("Add User clicked");
-  };
+  const handleAddUser = () => setShowAddModal(true);
 
   const handleSuspendSelected = async () => {
     // TODO: call your API here, e.g. await suspendUsers({ ids: selectedIds })
     alert(`Suspend ${selectedIds.length} user(s): ${selectedIds.join(", ")}`);
-    // After success, you may want to refresh the list or update their status to "Inactive"
   };
 
   const handleSuspendAll = async () => {
@@ -322,6 +322,26 @@ export default function UserManagement() {
     // TODO: call your API here, e.g. await suspendUsers({ ids: allIds })
     alert(`Suspend ALL in view (${allIds.length}): ${allIds.join(", ")}`);
   };
+
+  async function handleCreateUser(payload) {
+    // TODO: Replace this with your real API call to create a user.
+    // Example:
+    // const created = await createUser(payload);
+    // const normalized = { id: created.id, firstName: created.first_name, ... }
+
+    // For now, optimistically add to list:
+    const normalized = {
+      id: crypto.randomUUID(),
+      firstName: payload.first_name,
+      lastName: payload.last_name,
+      email: payload.email,
+      role: payload.role,
+      status: "Active",
+      created_at: new Date().toISOString(),
+    };
+    setUsers((prev) => [normalized, ...prev]);
+    setShowAddModal(false);
+  }
 
   return (
     <div className="grid grid-cols-3 gap-6">
@@ -370,33 +390,33 @@ export default function UserManagement() {
             slotProps={{ textField: { size: "small", sx: { width: 220 } } }}
           />
 
-          {/* When there are selections -> show Suspend buttons; else -> Add User */}
-         {selectedIds.length > 0 ? (
-  <div className="flex items-center gap-2">
-    <button
-      type="button"
-      onClick={handleSuspendSelected}
-      className="bg-[#C3B17A] text-black font-medium rounded-lg px-5 py-2 hover:opacity-90"
-    >
-      Suspend ({selectedIds.length})
-    </button>
-    <button
-      type="button"
-      onClick={handleSuspendAll}
-      className="bg-[#C3B17A] text-black font-medium rounded-lg px-5 py-2 hover:opacity-90"
-    >
-      Suspend All
-    </button>
-  </div>
-) : (
-  <button
-    type="button"
-    onClick={handleAddUser}
-    className="bg-black text-[#FEC619] font-medium rounded-lg px-5 py-2 hover:opacity-90"
-  >
-    Add User
-  </button>
-)}
+          {/* When selections exist -> Suspend buttons; else -> Add User */}
+          {selectedIds.length > 0 ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSuspendSelected}
+                className="bg-[#C3B17A] text-black font-medium rounded-lg px-5 py-2 hover:opacity-90"
+              >
+                Suspend ({selectedIds.length})
+              </button>
+              <button
+                type="button"
+                onClick={handleSuspendAll}
+                className="bg-[#C3B17A] text-black font-medium rounded-lg px-5 py-2 hover:opacity-90"
+              >
+                Suspend All
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddUser}
+              className="bg-black text-[#FEC619] font-medium rounded-lg px-5 py-2 hover:opacity-90"
+            >
+              Add User
+            </button>
+          )}
         </div>
       </div>
 
@@ -410,7 +430,7 @@ export default function UserManagement() {
           <UserTable
             role="super-admin"
             rows={rowsForTable}
-            onSelectionChange={setSelectedIds} // <-- important
+            onSelectionChange={setSelectedIds}
           />
         )}
       </div>
@@ -462,6 +482,198 @@ export default function UserManagement() {
       <div className="col-span-3 p-6 rounded-lg border border-gray-200 shadow-lg">
         <AdminVerTable option={selectedAdminOption} />
       </div>
+
+      {/* === Add User Modal (inline) === */}
+      {showAddModal && (
+        <AddUserModal
+          open={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          onSave={handleCreateUser}
+          roles={["Admin", "Farmer", "Buyer"]}
+        />
+      )}
     </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   Inline AddUserModal component (no new files)
+   Matches your screenshot styling.
+   ───────────────────────────────────────────── */
+/* === Add User Modal (no required validation) === */
+function AddUserModal({ open, onClose, onSave, roles = [] }) {
+  const dialogRef = useRef(null);
+  const [form, setForm] = useState({
+    last_name: "",
+    first_name: "",
+    middle_name: "",
+    sex: "",
+    phone: "",
+    email: "",
+    role: "",
+  });
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose?.();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const handleChange = (k, v) => setForm((s) => ({ ...s, [k]: v }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // No required fields — pass whatever is provided
+    onSave?.({ ...form });
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+
+      {/* Card — compact width */}
+      <div
+        ref={dialogRef}
+        className="relative w-[770px] max-w-[90vw] bg-white rounded-2xl shadow-2xl p-6"
+      >
+        <h2 className="text-3xl font-bold text-center text-primaryYellow mb-6">
+          Add New User
+        </h2>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Row 1 */}
+          <div className="grid grid-cols-3 gap-4">
+            <Field
+              label="Last Name"
+              placeholder="Enter Last Name"
+              value={form.last_name}
+              onChange={(v) => handleChange("last_name", v)}
+            />
+            <Field
+              label="First Name"
+              placeholder="Enter First Name"
+              value={form.first_name}
+              onChange={(v) => handleChange("first_name", v)}
+            />
+            <Field
+              label="Middle Name"
+              placeholder="Enter Middle Name"
+              value={form.middle_name}
+              onChange={(v) => handleChange("middle_name", v)}
+            />
+          </div>
+
+          {/* Row 2 */}
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <Label>Sex</Label>
+              <div className="flex gap-3">
+                <RadioPill
+                  label="Female"
+                  checked={form.sex === "female"}
+                  onChange={() => handleChange("sex", "female")}
+                />
+                <RadioPill
+                  label="Male"
+                  checked={form.sex === "male"}
+                  onChange={() => handleChange("sex", "male")}
+                />
+              </div>
+            </div>
+
+            <Field
+              label="Phone Number"
+              placeholder="Enter Phone Number"
+              value={form.phone}
+              onChange={(v) => handleChange("phone", v)}
+            />
+            <Field
+              label="Email"
+              placeholder="Enter Email"
+              value={form.email}
+              onChange={(v) => handleChange("email", v)}
+            />
+          </div>
+
+          {/* Row 3 */}
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <Label>Role</Label>
+              <div className="border rounded-xl px-4 py-3 border-gray-300 shadow-sm">
+                <select
+                  value={form.role}
+                  onChange={(e) => handleChange("role", e.target.value)}
+                  className="w-full bg-transparent outline-none"
+                >
+                  <option value="">Select Role</option>
+                  {roles.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-11 rounded-xl border border-gray-300 bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="h-11 rounded-xl bg-primaryYellow text-white font-semibold hover:opacity-90 transition"
+            >
+              Add User
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* helpers (Field has no error UI; radio = inner-dot only) */
+function Label({ children }) {
+  return <label className="block text-gray-700 font-semibold mb-2">{children}</label>;
+}
+
+function Field({ label, placeholder, value, onChange }) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-xl border px-4 py-3 shadow-sm outline-none focus:ring-2 border-gray-300 focus:ring-yellow-200"
+      />
+    </div>
+  );
+}
+
+function RadioPill({ label, checked, onChange }) {
+  return (
+    <button
+      type="button"
+      onClick={onChange}
+      className="flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-300 text-gray-700 hover:border-primaryYellow transition"
+      aria-pressed={checked}
+    >
+      {/* outer circle */}
+      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400">
+        {/* inner dot only is colored when checked */}
+        <span className={`w-2 h-2 rounded-full ${checked ? "bg-primaryYellow" : "bg-transparent"}`} />
+      </span>
+      {label}
+    </button>
   );
 }

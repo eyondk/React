@@ -202,12 +202,12 @@ export default function SignIn() {
             <a href="#" className="text-primaryYellow">Privacy</a>.
           </p>
 
-          <p className="text-center text-sm mt-3">
+          {/* <p className="text-center text-sm mt-3">
             Don’t have an account?{" "}
             <Link to="/signup" className="text-primaryYellow font-semibold hover:underline">
               Sign Up
             </Link>
-          </p>
+          </p> */}
         </form>
 
         {/* Chicken Hero (fixed size, independent of form) */}
